@@ -1,0 +1,416 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    :root {
+        --clinic-ink: #1f2937;
+        --clinic-muted: #5b6474;
+        --clinic-line: rgba(73, 86, 109, 0.14);
+        --clinic-cream: #fffaf2;
+        --clinic-peach: #ffc8b8;
+        --clinic-coral: #ef7f61;
+        --clinic-wine: #7c3a43;
+        --clinic-surface: rgba(255, 255, 255, 0.82);
+        --clinic-shadow: 0 24px 60px rgba(62, 35, 36, 0.16);
+        --clinic-radius: 28px;
+        --clinic-serif: 'Fraunces', Georgia, serif;
+    }
+
+    body {
+        color: var(--clinic-ink);
+        background:
+            radial-gradient(circle at top left, rgba(255, 200, 184, 0.95), transparent 32%),
+            radial-gradient(circle at bottom right, rgba(124, 58, 67, 0.16), transparent 26%),
+            linear-gradient(135deg, #fffaf2 0%, #fff3ea 45%, #fffdf8 100%);
+    }
+}
+
+@layer components {
+    .clinic-auth-shell,
+    .clinic-dashboard-shell {
+        min-height: 100vh;
+    }
+
+    .clinic-auth-grid,
+    .clinic-dashboard {
+        width: min(1180px, calc(100% - 2rem));
+        margin: 0 auto;
+    }
+
+    .clinic-auth-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 1.5rem;
+        min-height: 100vh;
+        align-items: center;
+        padding: 2rem 0;
+    }
+
+    .clinic-auth-panel,
+    .clinic-surface-card,
+    .clinic-auth-card,
+    .clinic-stat-card,
+    .clinic-total-sales {
+        backdrop-filter: blur(18px);
+        background: var(--clinic-surface);
+        border: 1px solid var(--clinic-line);
+        box-shadow: var(--clinic-shadow);
+        border-radius: var(--clinic-radius);
+    }
+
+    .clinic-auth-brand {
+        position: relative;
+        overflow: hidden;
+        padding: 3rem;
+        background:
+            radial-gradient(circle at 15% 18%, rgba(255, 255, 255, 0.7), transparent 28%),
+            linear-gradient(155deg, rgba(124, 58, 67, 0.96), rgba(239, 127, 97, 0.92));
+        color: #fffaf2;
+    }
+
+    .clinic-auth-brand::after {
+        content: '';
+        position: absolute;
+        right: -4rem;
+        bottom: -5rem;
+        width: 18rem;
+        height: 18rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        filter: blur(2px);
+    }
+
+    .clinic-auth-brand h1,
+    .clinic-topbar h1,
+    .clinic-auth-card h2,
+    .clinic-section-heading h2 {
+        font-family: var(--clinic-serif);
+        line-height: 1.05;
+    }
+
+    .clinic-auth-brand h1 {
+        font-size: clamp(2.4rem, 5vw, 4.5rem);
+        max-width: 11ch;
+        margin: 0.75rem 0 1rem;
+    }
+
+    .clinic-copy {
+        font-size: 1rem;
+        line-height: 1.7;
+        color: inherit;
+        opacity: 0.88;
+    }
+
+    .clinic-badge,
+    .clinic-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .clinic-badge {
+        padding: 0.55rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .clinic-feature-list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .clinic-feature-card {
+        padding: 1.1rem;
+        border-radius: 22px;
+        background: rgba(255, 250, 242, 0.13);
+        border: 1px solid rgba(255, 250, 242, 0.2);
+    }
+
+    .clinic-feature-card span,
+    .clinic-login-note span,
+    .clinic-stat-card span,
+    .clinic-total-sales span {
+        display: block;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: inherit;
+        opacity: 0.76;
+        margin-bottom: 0.45rem;
+    }
+
+    .clinic-feature-card strong,
+    .clinic-login-note strong {
+        font-size: 0.96rem;
+        line-height: 1.5;
+    }
+
+    .clinic-auth-form-panel {
+        display: flex;
+        justify-content: center;
+    }
+
+    .clinic-auth-card {
+        width: min(100%, 31rem);
+        padding: 2.3rem;
+    }
+
+    .clinic-auth-card h2 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin: 0.55rem 0 0.8rem;
+    }
+
+    .clinic-alert {
+        margin-top: 1.25rem;
+        padding: 0.95rem 1rem;
+        border-radius: 18px;
+        background: rgba(124, 58, 67, 0.08);
+        border: 1px solid rgba(124, 58, 67, 0.18);
+        color: var(--clinic-wine);
+        font-weight: 600;
+    }
+
+    .clinic-form {
+        display: grid;
+        gap: 1rem;
+        margin-top: 1.6rem;
+    }
+
+    .clinic-field {
+        display: grid;
+        gap: 0.55rem;
+    }
+
+    .clinic-field span {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--clinic-muted);
+    }
+
+    .clinic-field input {
+        width: 100%;
+        padding: 1rem 1.05rem;
+        border-radius: 18px;
+        border: 1px solid rgba(73, 86, 109, 0.16);
+        background: rgba(255, 255, 255, 0.9);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .clinic-field input:focus {
+        outline: none;
+        border-color: rgba(239, 127, 97, 0.9);
+        box-shadow: 0 0 0 4px rgba(239, 127, 97, 0.16);
+        transform: translateY(-1px);
+    }
+
+    .clinic-button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem 1.2rem;
+        border-radius: 18px;
+        background: linear-gradient(135deg, var(--clinic-coral), var(--clinic-wine));
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        box-shadow: 0 18px 32px rgba(124, 58, 67, 0.18);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .clinic-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 22px 38px rgba(124, 58, 67, 0.22);
+    }
+
+    .clinic-button-secondary {
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--clinic-wine);
+        box-shadow: none;
+    }
+
+    .clinic-login-note {
+        margin-top: 1rem;
+        padding: 1rem 1.05rem;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(255, 200, 184, 0.25), rgba(124, 58, 67, 0.08));
+    }
+
+    .clinic-dashboard {
+        padding: 2rem 0 3rem;
+    }
+
+    .clinic-topbar,
+    .clinic-content-grid {
+        display: grid;
+        gap: 1.25rem;
+    }
+
+    .clinic-topbar {
+        grid-template-columns: 1.4fr 0.8fr;
+        align-items: end;
+        margin-bottom: 1.5rem;
+    }
+
+    .clinic-topbar h1 {
+        font-size: clamp(2.4rem, 5vw, 4rem);
+        margin: 0.4rem 0 0.85rem;
+    }
+
+    .clinic-topbar-actions {
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .clinic-total-sales {
+        padding: 1rem 1.2rem;
+        min-width: 12rem;
+    }
+
+    .clinic-total-sales strong,
+    .clinic-stat-card strong {
+        font-family: var(--clinic-serif);
+        font-size: 2rem;
+    }
+
+    .clinic-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .clinic-stat-card,
+    .clinic-surface-card {
+        padding: 1.35rem;
+    }
+
+    .clinic-stat-card p {
+        margin-top: 0.45rem;
+        color: var(--clinic-muted);
+        line-height: 1.5;
+    }
+
+    .clinic-content-grid {
+        grid-template-columns: 1.35fr 0.85fr;
+    }
+
+    .clinic-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .clinic-section-heading h2 {
+        font-size: 1.75rem;
+        margin-top: 0.35rem;
+    }
+
+    .clinic-table-wrap {
+        overflow-x: auto;
+    }
+
+    .clinic-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .clinic-table th,
+    .clinic-table td {
+        padding: 0.95rem 0.4rem;
+        border-bottom: 1px solid rgba(73, 86, 109, 0.12);
+        text-align: left;
+    }
+
+    .clinic-table th {
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--clinic-muted);
+    }
+
+    .clinic-table td {
+        font-size: 0.96rem;
+        color: var(--clinic-ink);
+    }
+
+    .clinic-checklist {
+        display: grid;
+        gap: 0.85rem;
+        color: var(--clinic-muted);
+    }
+
+    .clinic-checklist li {
+        position: relative;
+        padding-left: 1.35rem;
+        line-height: 1.6;
+    }
+
+    .clinic-checklist li::before {
+        content: '';
+        position: absolute;
+        top: 0.55rem;
+        left: 0;
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--clinic-coral), var(--clinic-wine));
+    }
+}
+
+@media (max-width: 980px) {
+    .clinic-auth-grid,
+    .clinic-topbar,
+    .clinic-stats-grid,
+    .clinic-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .clinic-feature-list {
+        grid-template-columns: 1fr;
+    }
+
+    .clinic-topbar-actions {
+        justify-content: start;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 640px) {
+    .clinic-auth-grid,
+    .clinic-dashboard {
+        width: min(100% - 1rem, 100%);
+    }
+
+    .clinic-auth-brand,
+    .clinic-auth-card,
+    .clinic-stat-card,
+    .clinic-surface-card {
+        padding: 1.2rem;
+    }
+
+    .clinic-auth-brand h1,
+    .clinic-topbar h1 {
+        max-width: none;
+    }
+}
