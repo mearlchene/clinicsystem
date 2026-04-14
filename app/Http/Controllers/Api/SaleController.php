@@ -7,6 +7,7 @@ use App\Models\Medicine;
 use App\Models\Sale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -71,7 +72,7 @@ class SaleController extends Controller
         return response()->json($sale->fresh()->load($this->relations()));
     }
 
-    public function destroy(Sale $sale): JsonResponse
+    public function destroy(Sale $sale): Response
     {
         DB::transaction(function () use ($sale) {
             $medicineIds = $sale->details()

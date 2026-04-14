@@ -20,6 +20,7 @@ class Prescription extends Model
         'doctor_id',
         'prescription_date',
         'status',
+        'notification_read',
     ];
 
     protected function casts(): array

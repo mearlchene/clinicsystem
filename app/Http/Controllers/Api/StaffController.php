@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Staff;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class StaffController extends Controller
@@ -38,7 +39,7 @@ class StaffController extends Controller
         return response()->json($staff->fresh()->load($this->relations()));
     }
 
-    public function destroy(Staff $staff): JsonResponse
+    public function destroy(Staff $staff): Response
     {
         $staff->delete();
 

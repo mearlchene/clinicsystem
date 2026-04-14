@@ -184,6 +184,17 @@
                 margin-top: 16px;
             }
 
+            .auth-dev-note {
+                text-align: center;
+                font-size: 13px;
+                color: #1A237E;
+                margin-top: 12px;
+                background: #E3F2FD;
+                border: 1px solid #BBDEFB;
+                border-radius: 10px;
+                padding: 12px;
+            }
+
             .auth-errors {
                 background: #FFEBEE;
                 border: 1px solid #EF9A9A;
@@ -227,6 +238,9 @@
                             </svg>
                         </div>
                         <strong>MediTrack</strong>
+                        <p style="font-size: 16px; color: #546E7A; margin-top: 8px; line-height: 1.5; max-width: 280px;">
+                            Log in to your clinic account to view appointments, prescriptions, and medical records.
+                        </p>
                     </div>
 
                     @if ($errors->any())
@@ -244,7 +258,7 @@
                             <span class="auth-field-icon">
                                 <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
                             </span>
-                            <input type="text" name="email" value="{{ old('email') }}" placeholder="Email or Username" required autocomplete="email">
+                            <input type="text" name="login" value="{{ old('login') }}" placeholder="Email or Username" required autocomplete="username">
                         </div>
 
                         <div class="auth-field">
@@ -264,8 +278,14 @@
                         <button type="submit" class="auth-btn">Log in</button>
                     </form>
 
+                    @if (app()->environment('local'))
+                        <div class="auth-dev-note">
+                            Test account: <strong>test@example.com</strong> or <strong>mearlchene</strong> / <strong>password123</strong>
+                        </div>
+                    @endif
+
                     <div class="auth-footer">
-                        Don't have an account? <a href="#" class="auth-link">Sign up</a>
+                        Don't have an account? <a href="{{ route('register') }}" class="auth-link">Sign up</a>
                     </div>
                 </div>
             </div>

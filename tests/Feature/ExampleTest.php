@@ -1,7 +1,12 @@
 <?php
 
-test('the application returns a successful response', function () {
+use Tests\TestCase;
+
+uses(TestCase::class);
+
+test('the application redirects guests from the root path to login', function () {
+    /** @var \Tests\TestCase $this */
     $response = $this->get('/');
 
-    $response->assertStatus(200);
+    $response->assertRedirect('/login');
 });

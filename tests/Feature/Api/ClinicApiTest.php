@@ -6,10 +6,12 @@ use App\Models\Patient;
 use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
-uses(RefreshDatabase::class);
+uses(TestCase::class, RefreshDatabase::class);
 
 it('creates a prescription with detail rows', function () {
+    /** @var \Tests\TestCase $this */
     $doctorUser = User::factory()->create();
     $patientUser = User::factory()->create();
     $medicine = Medicine::create([
@@ -31,6 +33,7 @@ it('creates a prescription with detail rows', function () {
         'blood_type' => 'O+',
     ]);
 
+    /** @var \Tests\TestCase $this */
     $response = $this->postJson('/api/prescriptions', [
         'patient_id' => $patient->patient_id,
         'doctor_id' => $doctor->doctor_id,
@@ -52,6 +55,7 @@ it('creates a prescription with detail rows', function () {
 });
 
 it('creates a sale and updates medicine stock', function () {
+    /** @var \Tests\TestCase $this */
     $patientUser = User::factory()->create();
     $staffUser = User::factory()->create();
     $medicine = Medicine::create([

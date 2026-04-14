@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class AppointmentController extends Controller
@@ -38,7 +39,7 @@ class AppointmentController extends Controller
         return response()->json($appointment->fresh()->load($this->relations()));
     }
 
-    public function destroy(Appointment $appointment): JsonResponse
+    public function destroy(Appointment $appointment): Response
     {
         $appointment->delete();
 
