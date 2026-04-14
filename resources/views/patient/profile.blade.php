@@ -4,7 +4,11 @@
     {{-- Banner --}}
     <div style="background:linear-gradient(135deg,#1565C0 0%,#1976D2 100%); border-radius:14px; padding:28px; display:flex; align-items:center; gap:20px; margin-bottom:20px;">
         <div class="mt-avatar" style="width:80px;height:80px;font-size:28px;font-weight:700;background:rgba(255,255,255,0.25);color:#fff;flex-shrink:0;">
-            {{ collect(explode(' ', $patient->user->name))->map(fn ($p) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($p, 0, 1)))->take(2)->implode('') }}
+            @if (!empty($patient->user->profile_photo))
+                <img src="{{ asset($patient->user->profile_photo) }}" alt="{{ $patient->user->name }}">
+            @else
+                {{ collect(explode(' ', $patient->user->name))->map(fn ($p) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($p, 0, 1)))->take(2)->implode('') }}
+            @endif
         </div>
         <div style="flex:1;">
             <h1 style="font-size:24px; font-weight:700; color:#fff; margin-bottom:2px;">{{ $patient->user->name }}</h1>
@@ -96,11 +100,15 @@
                     <a href="{{ route('patient.profile') }}" class="mt-modal-close">×</a>
                 </div>
                 <div class="mt-modal-body">
-                    <form method="POST" action="{{ route('patient.profile.update') }}">
+                    <form method="POST" action="{{ route('patient.profile.update') }}" enctype="multipart/form-data">
                         @csrf
                         @method('PATCH')
 
                         <div class="mt-form-grid">
+                            <label class="mt-form-field full">
+                                <span>Profile Photo</span>
+                                <input type="file" name="profile_photo" accept="image/*">
+                            </label>
                             <label class="mt-form-field">
                                 <span>Full Name</span>
                                 <input type="text" name="name" value="{{ old('name', $patient->user->name) }}" required>

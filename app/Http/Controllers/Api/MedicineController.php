@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Medicine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class MedicineController extends Controller
 {
@@ -36,7 +37,7 @@ class MedicineController extends Controller
         return response()->json($medicine->fresh()->load($this->relations()));
     }
 
-    public function destroy(Medicine $medicine): JsonResponse
+    public function destroy(Medicine $medicine): Response
     {
         $medicine->delete();
 

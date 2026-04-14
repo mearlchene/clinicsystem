@@ -190,24 +190,39 @@
                 gap: 10px;
             }
 
-            .mt-avatar {
-                width: 36px;
-                height: 36px;
+            .mt-avatar,
+            .mt-avatar-lg {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
                 border-radius: 50%;
                 background: var(--primary);
                 color: #fff;
-                display: flex;
-                align-items: center;
-                justify-content: center;
+                flex-shrink: 0;
+                position: relative;
+            }
+
+            .mt-avatar {
+                width: 36px;
+                height: 36px;
                 font-size: 13px;
                 font-weight: 700;
-                flex-shrink: 0;
             }
 
             .mt-avatar-lg {
                 width: 80px;
                 height: 80px;
                 font-size: 26px;
+                font-weight: 700;
+            }
+
+            .mt-avatar img,
+            .mt-avatar-lg img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
             }
 
             .mt-topbar-user strong {
@@ -244,10 +259,16 @@
             /* ─── CARDS ─── */
             .mt-card {
                 background: var(--card-bg);
-                border-radius: 12px;
-                border: 1px solid #DDEEFF;
-                box-shadow: 0 1px 4px rgba(21,101,192,0.07);
-                padding: 20px;
+                border-radius: 20px;
+                border: 1px solid rgba(221, 238, 255, 0.9);
+                box-shadow: 0 18px 40px rgba(21,101,192,0.12), 0 6px 18px rgba(21,101,192,0.08);
+                padding: 24px;
+                transition: transform 0.25s ease, box-shadow 0.25s ease;
+            }
+
+            .mt-card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 26px 60px rgba(21,101,192,0.18), 0 10px 24px rgba(21,101,192,0.10);
             }
 
             /* ─── TABLES ─── */
@@ -300,84 +321,85 @@
             .mt-badge.is-inactive   { background: #F5F5F5; color: #616161; border: 1px solid #BDBDBD; }
 
             /* ─── BUTTONS ─── */
-            .mt-btn-primary {
+            .mt-btn-primary, .mt-btn-secondary, .mt-btn-outline, .mt-btn-danger, .mt-btn-sm {
                 display: inline-flex;
                 align-items: center;
-                gap: 6px;
-                padding: 9px 18px;
+                gap: 10px;
+                padding: 12px 20px;
+                border-radius: 12px;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                text-decoration: none;
+                font-family: inherit;
+                transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+                white-space: nowrap;
+                box-shadow: 0 12px 28px rgba(21,101,192,0.10);
+            }
+
+            .mt-btn-primary {
                 background: var(--primary);
                 color: #fff;
                 border: none;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                cursor: pointer;
-                text-decoration: none;
-                font-family: inherit;
-                transition: background 0.15s;
-                white-space: nowrap;
             }
 
-            .mt-btn-primary:hover { background: var(--primary-hover); }
+            .mt-btn-primary:hover {
+                background: var(--primary-hover);
+                transform: translateY(-1px);
+                box-shadow: 0 18px 36px rgba(21,101,192,0.20);
+            }
 
             .mt-btn-secondary {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 9px 18px;
-                background: transparent;
+                background: #fff;
                 color: var(--primary);
                 border: 1.5px solid var(--primary);
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                cursor: pointer;
-                text-decoration: none;
-                font-family: inherit;
-                transition: background 0.15s;
-                white-space: nowrap;
             }
 
-            .mt-btn-secondary:hover { background: #E3F2FD; }
-
-            .mt-btn-danger {
-                display: inline-flex;
-                align-items: center;
-                padding: 5px 12px;
-                background: #FFEBEE;
-                color: #C62828;
-                border: 1.5px solid #EF9A9A;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 600;
-                cursor: pointer;
-                text-decoration: none;
-                font-family: inherit;
-                transition: background 0.15s;
-            }
-
-            .mt-btn-danger:hover { background: #FFCDD2; }
-
-            .mt-btn-sm {
-                padding: 5px 12px;
-                font-size: 12px;
-                border-radius: 6px;
+            .mt-btn-secondary:hover {
+                background: #E3F2FD;
+                transform: translateY(-1px);
+                box-shadow: 0 15px 30px rgba(21,101,192,0.12);
             }
 
             .mt-btn-outline {
-                display: inline-flex;
-                align-items: center;
-                padding: 5px 12px;
                 background: #E3F2FD;
                 color: var(--primary);
                 border: 1.5px solid #BBDEFB;
-                border-radius: 6px;
+            }
+
+            .mt-btn-outline:hover {
+                background: #BBDEFB;
+                transform: translateY(-1px);
+                box-shadow: 0 15px 30px rgba(21,101,192,0.10);
+            }
+
+            .mt-btn-danger {
+                background: #FFEBEE;
+                color: #C62828;
+                border: 1.5px solid #EF9A9A;
+            }
+
+            .mt-btn-danger:hover {
+                background: #FFCDD2;
+                transform: translateY(-1px);
+                box-shadow: 0 15px 30px rgba(216, 67, 21, 0.12);
+            }
+
+            .mt-btn-sm {
+                padding: 10px 16px;
                 font-size: 12px;
-                font-weight: 600;
-                cursor: pointer;
-                text-decoration: none;
-                font-family: inherit;
-                transition: background 0.15s;
+                border-radius: 10px;
+            }
+
+            .mt-button-row {
+                display: inline-flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                margin-top: 18px;
+            }
+
+            .mt-button-row > * {
+                margin-top: 0;
             }
 
             .mt-btn-outline:hover { background: #BBDEFB; }
@@ -655,12 +677,18 @@
                 </form>
 
                 <div class="mt-topbar-user">
-                    <div class="mt-avatar">{{ $initials }}</div>
-                    <div>
-                        <strong>{{ $patient->user->name }}</strong>
-                        <span>Patient</span>
-                    </div>
+                    <div class="mt-avatar">
+                    @if (!empty($patient->user->profile_photo))
+                        <img src="{{ asset($patient->user->profile_photo) }}" alt="{{ $patient->user->name }}">
+                    @else
+                        {{ $initials }}
+                    @endif
                 </div>
+                <div>
+                    <strong>{{ $patient->user->name }}</strong>
+                    <span>Patient</span>
+                </div>
+            </div>
             </header>
 
             <div class="mt-content">

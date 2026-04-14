@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Prescription;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -58,7 +59,7 @@ class PrescriptionController extends Controller
         return response()->json($prescription->fresh()->load($this->relations()));
     }
 
-    public function destroy(Prescription $prescription): JsonResponse
+    public function destroy(Prescription $prescription): Response
     {
         $prescription->delete();
 

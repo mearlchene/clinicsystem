@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
@@ -38,7 +39,7 @@ class UserController extends Controller
         return response()->json($user->fresh()->load($this->relations()));
     }
 
-    public function destroy(User $user): JsonResponse
+    public function destroy(User $user): Response
     {
         $user->delete();
 

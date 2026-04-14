@@ -10,6 +10,7 @@ use App\Models\Sale;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class PatientPortalController extends Controller
@@ -17,7 +18,6 @@ class PatientPortalController extends Controller
     public function dashboard(Request $request): View
     {
         $patient = $this->patient();
-        $patient->loadMissing(['user']);
 
         $upcomingAppointment = $patient->appointments()
             ->with('doctor.user')
@@ -32,24 +32,38 @@ class PatientPortalController extends Controller
             ->latest('prescription_date')
             ->first();
 
+        $recentSales = $patient->sales()
+            ->with('staff.user')
+            ->latest('sale_date')
+            ->take(5)
+            ->get();
+
+        $initials = collect(preg_split('/\s+/', trim($patient->user->name)))
+            ->filter()
+            ->map(fn ($part) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($part, 0, 1)))
+            ->take(2)
+            ->implode('');
+
         return view('patient.dashboard', [
             'patient' => $patient,
             'pageTitle' => 'Patient Dashboard',
-            'searchValue' => $request->string('q')->toString(),
+            'searchValue' => $request->input('q', ''),
             'upcomingAppointment' => $upcomingAppointment,
             'latestPrescription' => $latestPrescription,
             'medicalRecordCount' => $patient->prescriptions()->count() + $patient->sales()->count(),
             'prescriptionCount' => $patient->prescriptions()->count(),
             'purchaseCount' => $patient->sales()->count(),
             'totalSpent' => (float) $patient->sales()->sum('total_amount'),
+            'sales' => $recentSales,
+            'initials' => $initials,
         ]);
     }
 
     public function appointments(Request $request): View
     {
         $patient = $this->patient();
-        $status = strtolower($request->string('status', 'all')->toString());
-        $search = trim($request->string('q')->toString());
+        $status = strtolower($request->input('status', 'all'));
+        $search = trim((string) $request->input('q', ''));
 
         $appointmentsQuery = $patient->appointments()
             ->with('doctor.user')
@@ -109,6 +123,7 @@ class PatientPortalController extends Controller
         $patient->appointments()->create([
             ...$validated,
             'status' => 'pending',
+            'notification_read' => false,
         ]);
 
         return redirect()->route('patient.appointments')->with('success', 'Appointment request submitted.');
@@ -131,6 +146,7 @@ class PatientPortalController extends Controller
         $appointment->update([
             ...$validated,
             'status' => 'pending',
+            'notification_read' => false,
         ]);
 
         return redirect()->route('patient.appointments')->with('success', 'Appointment rescheduled successfully.');
@@ -152,7 +168,7 @@ class PatientPortalController extends Controller
     public function prescriptions(Request $request): View
     {
         $patient = $this->patient();
-        $search = trim($request->string('q')->toString());
+        $search = trim((string) $request->input('q', ''));
 
         $prescriptions = $patient->prescriptions()
             ->with(['doctor.user', 'details.medicine'])
@@ -185,7 +201,7 @@ class PatientPortalController extends Controller
     public function medicalRecords(Request $request): View
     {
         $patient = $this->patient();
-        $search = trim($request->string('q')->toString());
+        $search = trim((string) $request->input('q', ''));
 
         $sales = $patient->sales()
             ->with(['staff.user', 'details.medicine'])
@@ -227,12 +243,11 @@ class PatientPortalController extends Controller
     public function profile(Request $request): View
     {
         $patient = $this->patient();
-        $patient->loadMissing(['user']);
 
         return view('patient.profile', [
             'patient' => $patient,
             'pageTitle' => 'Patient Profile',
-            'searchValue' => $request->string('q')->toString(),
+            'searchValue' => $request->input('q', ''),
             'prescriptionCount' => $patient->prescriptions()->count(),
             'purchaseCount' => $patient->sales()->count(),
             'totalSpent' => (float) $patient->sales()->sum('total_amount'),
@@ -249,6 +264,7 @@ class PatientPortalController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->user_id, 'user_id')],
             'phone' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:255'],
+            'profile_photo' => ['nullable', 'image', 'max:2048'],
             'blood_type' => ['nullable', 'string', 'max:10'],
             'gender' => ['nullable', 'string', 'max:20'],
             'birth_date' => ['nullable', 'date', 'before:today'],
@@ -266,6 +282,19 @@ class PatientPortalController extends Controller
             'address' => $validated['address'] ?? null,
         ]);
 
+        if ($request->hasFile('profile_photo')) {
+            $photo = $request->file('profile_photo');
+            $directory = public_path('profile-photos');
+
+            if (! file_exists($directory)) {
+                mkdir($directory, 0755, true);
+            }
+
+            $filename = sprintf('profile-photos/patient_%s_%s.%s', $user->user_id, time(), $photo->extension());
+            $photo->move($directory, basename($filename));
+            $user->update(['profile_photo' => $filename]);
+        }
+
         $patient->update([
             'blood_type' => $validated['blood_type'] ?? null,
             'gender' => $validated['gender'] ?? null,
@@ -282,13 +311,14 @@ class PatientPortalController extends Controller
 
     private function patient(): Patient
     {
-        /** @var \App\Models\User $user */
-        $user = auth()->user();
-        $user->loadMissing('patient.user');
+        $user = Auth::user();
 
-        abort_unless($user->patient instanceof Patient, 403);
-
-        return $user->patient;
+        return Patient::with('user')
+            ->firstOrCreate([
+                'user_id' => $user->user_id,
+            ], [
+                'user_id' => $user->user_id,
+            ]);
     }
 
     private function ownedAppointment(int $appointmentId): Appointment

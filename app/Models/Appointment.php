@@ -22,12 +22,14 @@ class Appointment extends Model
         'appointment_type',
         'reason',
         'status',
+        'notification_read',
     ];
 
     protected function casts(): array
     {
         return [
             'appointment_date' => 'date',
+            'notification_read' => 'boolean',
         ];
     }
 

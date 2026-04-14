@@ -2,10 +2,12 @@
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
-uses(RefreshDatabase::class);
+uses(TestCase::class, RefreshDatabase::class);
 
 it('shows the login page', function () {
+    /** @var \Tests\TestCase $this */
     $this->get('/login')
         ->assertOk()
         ->assertSee('Log in to your clinic account')
@@ -14,14 +16,16 @@ it('shows the login page', function () {
 });
 
 it('logs in an active user and redirects to the dashboard', function () {
+    /** @var \Tests\TestCase $this */
     $user = User::factory()->create([
+        'username' => 'nurseuser',
         'email' => 'nurse@example.com',
         'password' => 'password123',
         'status' => 'active',
     ]);
 
     $this->post('/login', [
-        'email' => 'nurse@example.com',
+        'login' => 'nurseuser',
         'password' => 'password123',
     ])
         ->assertRedirect('/dashboard');
@@ -30,18 +34,20 @@ it('logs in an active user and redirects to the dashboard', function () {
 });
 
 it('rejects inactive users', function () {
+    /** @var \Tests\TestCase $this */
     User::factory()->create([
+        'username' => 'inactiveuser',
         'email' => 'inactive@example.com',
         'password' => 'password123',
         'status' => 'inactive',
     ]);
 
     $this->from('/login')->post('/login', [
-        'email' => 'inactive@example.com',
+        'login' => 'inactive@example.com',
         'password' => 'password123',
     ])
         ->assertRedirect('/login')
-        ->assertSessionHasErrors('email');
+        ->assertSessionHasErrors('login');
 
     $this->assertGuest();
 });

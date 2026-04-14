@@ -12,6 +12,7 @@ use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,32 +23,53 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $patientUser = User::factory()->create([
-            'name' => 'Mearl Chene',
+        $patientUser = User::firstOrCreate([
             'email' => 'test@example.com',
+        ], [
+            'name' => 'Mearl Chene',
+            'username' => 'mearlchene',
+            'password' => Hash::make('password123'),
             'phone' => '09120567129',
             'address' => 'Davao City',
             'status' => 'active',
         ]);
 
-        $doctorUser = User::factory()->create([
-            'name' => 'Dr. Zalar',
+        $doctorUser = User::firstOrCreate([
             'email' => 'zalar@meditrack.test',
+        ], [
+            'name' => 'Dr. Zalar',
+            'username' => 'drzalar',
+            'password' => Hash::make('password123'),
             'phone' => '09171234567',
             'address' => 'Davao Medical Center',
             'status' => 'active',
         ]);
 
-        $staffUser = User::factory()->create([
-            'name' => 'Anna Reyes',
+        $staffUser = User::firstOrCreate([
             'email' => 'anna.reyes@meditrack.test',
+        ], [
+            'name' => 'Anna Reyes',
+            'username' => 'annareyes',
+            'password' => Hash::make('password123'),
             'phone' => '09175551234',
             'address' => 'MediTrack Pharmacy',
             'status' => 'active',
         ]);
 
-        $patient = Patient::create([
+        $mearlStaffUser = User::firstOrCreate([
+            'email' => 'mearl@staff.com',
+        ], [
+            'name' => 'Mearl Staff',
+            'username' => 'mearlstaff',
+            'password' => Hash::make('password123'),
+            'phone' => '09123456789',
+            'address' => 'MediTrack Pharmacy',
+            'status' => 'active',
+        ]);
+
+        $patient = Patient::firstOrCreate([
             'user_id' => $patientUser->user_id,
+        ], [
             'blood_type' => 'O+',
             'gender' => 'Female',
             'birth_date' => '2007-02-14',
@@ -58,14 +80,22 @@ class DatabaseSeeder extends Seeder
             'weight' => 37.00,
         ]);
 
-        $doctor = Doctor::create([
+        $doctor = Doctor::firstOrCreate([
             'user_id' => $doctorUser->user_id,
+        ], [
             'license_no' => 'LIC-PH-2025-004',
             'specialization' => 'General Medicine',
         ]);
 
-        $staff = Staff::create([
+        $staff = Staff::firstOrCreate([
             'user_id' => $staffUser->user_id,
+        ], [
+            'position' => 'Pharmacy Staff',
+        ]);
+
+        $mearlStaff = Staff::firstOrCreate([
+            'user_id' => $mearlStaffUser->user_id,
+        ], [
             'position' => 'Pharmacy Staff',
         ]);
 
