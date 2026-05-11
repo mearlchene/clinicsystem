@@ -1,7 +1,7 @@
 @extends('doctor.layout')
 
 @section('content')
-    <div style="display:grid; grid-template-columns:1fr 320px; gap:16px;">
+    <div class="mt-responsive-grid-aside-320">
         <div class="mt-card" style="padding:24px; background:#1565C0; color:#fff; display:flex; align-items:center; gap:18px;">
             <div class="mt-avatar-lg" style="background:#fff; color:#1565C0;">
                 @if (!empty($doctor->user->profile_photo))
@@ -17,7 +17,7 @@
             </div>
         </div>
 
-        <div style="display:grid; gap:16px;">
+        <div class="mt-responsive-stack">
             <div class="mt-card" style="padding:24px;">
                 <h2 style="font-size:16px; font-weight:700; color:#1A237E; margin-bottom:16px;">Details</h2>
                 <div class="mt-detail-grid">

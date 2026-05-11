@@ -1,7 +1,7 @@
 @extends('staff.layout')
 
 @section('content')
-    <div style="display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:20px;">
+    <div class="mt-responsive-grid-main">
         <div class="mt-card" style="background: linear-gradient(135deg, #E3F2FD 0%, #FFFFFF 100%); padding:28px;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
                 <div>
@@ -14,20 +14,20 @@
                 </div>
             </div>
 
-            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px;">
+            <div class="mt-responsive-grid-stats-3" style="margin-top:28px;">
                 <div class="mt-card" style="padding:18px; border-radius:16px; background:#fff; border:1px solid #E3F2FD;">
                     <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Today’s Sales</div>
-                    <div style="font-size:28px; font-weight:700; color:#1A237E;">{{ $todaySales }}</div>
+                    <div style="font-size:28px; font-weight:700; color:#1A237E; text-align:right;">{{ $todaySales }}</div>
                     <div style="font-size:12px; color:#90A4AE; margin-top:8px;">Transactions processed today</div>
                 </div>
                 <div class="mt-card" style="padding:18px; border-radius:16px; background:#fff; border:1px solid #E3F2FD;">
                     <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Revenue Today</div>
-                    <div style="font-size:28px; font-weight:700; color:#1A237E;">₱{{ number_format((float) $revenueToday, 2) }}</div>
+                    <div style="font-size:28px; font-weight:700; color:#1A237E; text-align:right;">₱{{ number_format((float) $revenueToday, 2) }}</div>
                     <div style="font-size:12px; color:#90A4AE; margin-top:8px;">Recorded from your cash register</div>
                 </div>
                 <div class="mt-card" style="padding:18px; border-radius:16px; background:#fff; border:1px solid #E3F2FD;">
                     <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Low Stock Alerts</div>
-                    <div style="font-size:28px; font-weight:700; color:#1A237E;">{{ $lowStock }}</div>
+                    <div style="font-size:28px; font-weight:700; color:#1A237E; text-align:right;">{{ $lowStock }}</div>
                     <div style="font-size:12px; color:#90A4AE; margin-top:8px;">Medicines below safe threshold</div>
                 </div>
             </div>
@@ -60,7 +60,7 @@
             </div>
             <a href="{{ route('staff.sales-record') }}" class="mt-btn-outline">View all sales</a>
         </div>
-        <div class="mt-table-wrap">
+        <div class="mt-table-wrap is-scroll-5">
             <table class="mt-table">
                 <thead>
                     <tr>

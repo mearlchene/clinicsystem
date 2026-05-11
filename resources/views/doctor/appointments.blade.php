@@ -1,7 +1,7 @@
 @extends('doctor.layout')
 
 @section('content')
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px;">
+    <div class="mt-responsive-grid-stats-3" style="margin-bottom:20px;">
         <div class="mt-card" style="padding:20px; text-align:center;">
             <div style="font-size:12px; color:#546E7A; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;">Pending</div>
             <div style="font-size:36px; font-weight:700; color:#1A237E;">{{ $pendingCount }}</div>
@@ -18,7 +18,7 @@
 
     <div class="mt-card" style="padding:24px; margin-bottom:20px;">
         <h2 style="font-size:18px; font-weight:700; color:#1A237E; margin-bottom:14px;">Pending Appointments</h2>
-        <div class="mt-table-wrap">
+        <div class="mt-table-wrap is-scroll-5">
             <table class="mt-table">
                 <thead>
                     <tr>
@@ -70,7 +70,7 @@
 
     <div class="mt-card" style="padding:24px;">
         <h2 style="font-size:18px; font-weight:700; color:#1A237E; margin-bottom:14px;">Confirmed Appointments</h2>
-        <div class="mt-table-wrap">
+        <div class="mt-table-wrap is-scroll-5">
             <table class="mt-table">
                 <thead>
                     <tr>

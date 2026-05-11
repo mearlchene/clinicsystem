@@ -1,7 +1,7 @@
 @extends('staff.layout')
 
 @section('content')
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px;">
+    <div class="mt-responsive-row" style="margin-bottom:20px;">
         <div>
             <p style="font-size:14px; color:#546E7A; margin-bottom:8px;">Sales Record</p>
             <h1 style="font-size:28px; font-weight:700; color:#1A237E; margin-bottom:6px;">Transaction history</h1>
@@ -11,7 +11,7 @@
     </div>
 
     <div class="mt-card">
-        <div class="mt-table-wrap">
+        <div class="mt-table-wrap is-scroll-5">
             <table class="mt-table">
                 <thead>
                     <tr>
@@ -44,4 +44,6 @@
             </table>
         </div>
     </div>
+
+    @include('partials.portal-pagination', ['paginator' => $sales])
 @endsection

@@ -1,7 +1,7 @@
 @extends('staff.layout')
 
 @section('content')
-    <div style="display:grid; grid-template-columns:1.3fr 0.7fr; gap:16px; margin-bottom:20px;">
+    <div class="mt-responsive-grid-main-compact">
         <div class="mt-card" style="padding:28px;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px;">
                 <div>
@@ -48,7 +48,7 @@
                     <span class="mt-badge is-stock-safe">{{ $medicines->count() }} items</span>
                 </div>
 
-                <div class="mt-table-wrap">
+                <div class="mt-table-wrap is-scroll-5">
                     <table class="mt-table">
                         <thead>
                             <tr>
@@ -113,6 +113,42 @@
             <button id="process-payment" type="button" class="mt-btn-primary">Process Payment</button>
             <button id="clear-cart" type="button" class="mt-btn-secondary">Clear Cart</button>
             <div id="cart-error" style="color:#C62828; font-size:13px; display:none;"></div>
+
+            <div id="payment-modal-backdrop" class="mt-modal-backdrop" style="display:none;">
+                <div class="mt-modal">
+                    <div class="mt-modal-header">
+                        <h2>Confirm payment</h2>
+                        <button type="button" class="mt-modal-close" id="close-payment-modal">&times;</button>
+                    </div>
+                    <div class="mt-modal-body">
+                        <div class="mt-form-field">
+                            <label>Patient</label>
+                            <input type="text" id="modal-patient" readonly>
+                        </div>
+                        <div class="mt-form-field">
+                            <label>Payment method</label>
+                            <select id="payment-method" name="payment_method">
+                                <option value="Cash">Cash</option>
+                                <option value="Card">Card</option>
+                                <option value="GCash">GCash</option>
+                            </select>
+                        </div>
+                        <div class="mt-form-field">
+                            <label for="amount-paid">Amount paid</label>
+                            <input id="amount-paid" name="amount_paid" type="number" min="0" step="0.01" value="0.00" />
+                        </div>
+                        <div style="display:grid; gap:8px; margin-top:12px;">
+                            <div style="display:flex; justify-content:space-between; font-size:14px; color:#546E7A;"><span>Total</span><strong id="modal-total">₱0.00</strong></div>
+                            <div style="display:flex; justify-content:space-between; font-size:14px; color:#546E7A;"><span>Change</span><strong id="modal-change">₱0.00</strong></div>
+                        </div>
+                        <div id="payment-modal-error" style="display:none; color:#C62828; margin-top:12px; font-size:13px;"></div>
+                    </div>
+                    <div class="mt-modal-actions">
+                        <button type="button" class="mt-btn-secondary" id="cancel-payment-modal">Cancel</button>
+                        <button type="button" class="mt-btn-primary" id="confirm-payment-modal">Confirm payment</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -130,7 +166,17 @@
             const clearCart = document.getElementById('clear-cart');
             const addButtons = document.querySelectorAll('.mt-add-medicine');
             const form = document.getElementById('process-sale-form');
-            const storeUrl = "{{ route('staff.process-sales.store') }}";
+            const hiddenFields = document.getElementById('cart-hidden-fields');
+            const paymentModalBackdrop = document.getElementById('payment-modal-backdrop');
+            const paymentMethod = document.getElementById('payment-method');
+            const amountPaidInput = document.getElementById('amount-paid');
+            const modalTotal = document.getElementById('modal-total');
+            const modalChange = document.getElementById('modal-change');
+            const modalPatient = document.getElementById('modal-patient');
+            const modalError = document.getElementById('payment-modal-error');
+            const closePaymentModal = document.getElementById('close-payment-modal');
+            const cancelPaymentModal = document.getElementById('cancel-payment-modal');
+            const confirmPaymentModal = document.getElementById('confirm-payment-modal');
 
             function formatMoney(value) {
                 return '₱' + Number(value).toFixed(2);
@@ -214,6 +260,23 @@
                 cartError.style.display = 'none';
             }
 
+            function showModal() {
+                paymentModalBackdrop.style.display = 'flex';
+                modalError.style.display = 'none';
+            }
+
+            function hideModal() {
+                paymentModalBackdrop.style.display = 'none';
+                modalError.style.display = 'none';
+            }
+
+            function updatePaymentModalAmounts() {
+                const total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+                const paid = Number(amountPaidInput.value) || 0;
+                modalTotal.textContent = formatMoney(total);
+                modalChange.textContent = formatMoney(Math.max(0, paid - total));
+            }
+
             addButtons.forEach(button => {
                 button.addEventListener('click', function () {
                     const medicine = {
@@ -266,7 +329,6 @@
                     return;
                 }
 
-                const hiddenFields = document.getElementById('cart-hidden-fields');
                 hiddenFields.innerHTML = '';
 
                 cart.forEach((item, index) => {
@@ -283,7 +345,27 @@
                     hiddenFields.appendChild(quantityInput);
                 });
 
+                modalPatient.value = patientSelect.options[patientSelect.selectedIndex].text;
+                amountPaidInput.value = cart.reduce((sum, item) => sum + item.subtotal, 0).toFixed(2);
+                updatePaymentModalAmounts();
                 hideError();
+                showModal();
+            });
+
+            amountPaidInput.addEventListener('input', updatePaymentModalAmounts);
+            closePaymentModal.addEventListener('click', hideModal);
+            cancelPaymentModal.addEventListener('click', hideModal);
+
+            confirmPaymentModal.addEventListener('click', function () {
+                const total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+                const paid = Number(amountPaidInput.value) || 0;
+
+                if (paid < total) {
+                    modalError.textContent = 'Amount paid must be at least the total sale amount.';
+                    modalError.style.display = 'block';
+                    return;
+                }
+
                 form.submit();
             });
 

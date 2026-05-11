@@ -1,11 +1,11 @@
 @extends('doctor.layout')
 
 @section('content')
-    <div style="display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:20px;">
+    <div class="mt-responsive-grid-main">
         <div class="mt-card" style="background: linear-gradient(135deg, #E3F2FD 0%, #FFFFFF 100%); padding:28px;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
                 <div>
-                    <p style="font-size:14px; color:#546E7A; margin-bottom:8px;">Good day, Dr. {{ $doctor->user->name }}</p>
+                    <p style="font-size:14px; color:#546E7A; margin-bottom:8px;">Good day, {{ $doctor->user->name }}</p>
                     <h1 style="font-size:32px; font-weight:700; color:#1A237E; margin-bottom:10px;">Welcome back</h1>
                     <p style="font-size:14px; color:#546E7A; max-width:560px; line-height:1.6;">Track appointments, review prescriptions, and manage your patients from one clean dashboard.</p>
                 </div>
@@ -18,20 +18,20 @@
                 </div>
             </div>
 
-            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px;">
+            <div class="mt-responsive-grid-stats-3" style="margin-top:28px;">
                 <div class="mt-card" style="padding:18px; border-radius:16px; background:#fff; border:1px solid #E3F2FD;">
                     <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Pending Appointments</div>
-                    <div style="font-size:28px; font-weight:700; color:#1A237E;">{{ $pendingAppointments }}</div>
+                    <div style="font-size:28px; font-weight:700; color:#1A237E; text-align:right;">{{ $pendingAppointments }}</div>
                     <div style="font-size:12px; color:#90A4AE; margin-top:8px;">Waiting your review</div>
                 </div>
                 <div class="mt-card" style="padding:18px; border-radius:16px; background:#fff; border:1px solid #E3F2FD;">
                     <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Confirmed Appointments</div>
-                    <div style="font-size:28px; font-weight:700; color:#1A237E;">{{ $confirmedAppointments }}</div>
+                    <div style="font-size:28px; font-weight:700; color:#1A237E; text-align:right;">{{ $confirmedAppointments }}</div>
                     <div style="font-size:12px; color:#90A4AE; margin-top:8px;">Active consults</div>
                 </div>
                 <div class="mt-card" style="padding:18px; border-radius:16px; background:#fff; border:1px solid #E3F2FD;">
                     <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Total Patients</div>
-                    <div style="font-size:28px; font-weight:700; color:#1A237E;">{{ $patientCount }}</div>
+                    <div style="font-size:28px; font-weight:700; color:#1A237E; text-align:right;">{{ $patientCount }}</div>
                     <div style="font-size:12px; color:#90A4AE; margin-top:8px;">Unique patient cases</div>
                 </div>
             </div>

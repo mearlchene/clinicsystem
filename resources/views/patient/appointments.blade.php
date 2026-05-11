@@ -6,6 +6,15 @@
         $bookOpen = request()->has('book') || $selectedAppointment;
     @endphp
 
+    <style>
+        @media (max-width: 640px) {
+            .pt-appointments-toolbar-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+
     <div class="mt-toolbar">
         <div class="mt-chips">
             @foreach ([
@@ -23,14 +32,14 @@
         </div>
 
         <a href="{{ route('patient.appointments', [...$baseFilters, 'status' => $status !== 'all' ? $status : null, 'book' => 1]) }}"
-           class="mt-btn-primary">
+           class="mt-btn-primary pt-appointments-toolbar-btn">
             <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 3h2v2h2v2h-2v2h-2v-2H8V8h2V6z"/></svg>
             Book Appointment
         </a>
     </div>
 
     <div class="mt-card" style="padding:0; overflow:hidden;">
-        <div class="mt-table-wrap">
+        <div class="mt-table-wrap is-scroll-5">
             <table class="mt-table">
                 <thead>
                     <tr>
@@ -57,7 +66,7 @@
                             <td>
                                 <div class="mt-actions">
                                     @if (! in_array($appointment->status, ['completed', 'cancelled'], true))
-                                        <a href="{{ route('patient.appointments', [...$baseFilters, 'status' => $status !== 'all' ? $status : null, 'reschedule' => $appointment->appointment_id]) }}"
+                                        <a href="{{ route('patient.appointments', [...$baseFilters, 'status' => $status !== 'all' ? $status : null, 'page' => $appointments->currentPage(), 'reschedule' => $appointment->appointment_id]) }}"
                                            class="mt-btn-outline">Reschedule</a>
 
                                         <form method="POST" action="{{ route('patient.appointments.cancel', $appointment) }}" style="display:inline;">
@@ -66,7 +75,7 @@
                                         </form>
                                     @endif
 
-                                    <a href="{{ route('patient.appointments', [...$baseFilters, 'status' => $status !== 'all' ? $status : null, 'view' => $appointment->appointment_id]) }}"
+                                    <a href="{{ route('patient.appointments', [...$baseFilters, 'status' => $status !== 'all' ? $status : null, 'page' => $appointments->currentPage(), 'view' => $appointment->appointment_id]) }}"
                                        class="mt-btn-outline">View</a>
                                 </div>
                             </td>
@@ -82,13 +91,15 @@
             </table>
         </div>
     </div>
+
+    @include('partials.portal-pagination', ['paginator' => $appointments])
 @endsection
 
 @section('modal')
     @if ($bookOpen)
         @php
             $editing = $selectedAppointment !== null;
-            $closeRoute = route('patient.appointments', array_filter(['status' => $status !== 'all' ? $status : null, 'q' => $searchValue]));
+            $closeRoute = route('patient.appointments', array_filter(['status' => $status !== 'all' ? $status : null, 'q' => $searchValue, 'page' => $appointments->currentPage()]));
             $formAction = $editing ? route('patient.appointments.update', $selectedAppointment) : route('patient.appointments.store');
         @endphp
 
@@ -112,7 +123,7 @@
                         <div style="margin-bottom:14px;">
                             <label class="mt-form-field">
                                 <span>Doctor</span>
-                                <select name="doctor_id" required>
+                                <select name="doctor_id" class="mt-select-no-arrow" required>
                                     @foreach ($doctors as $doctor)
                                         <option value="{{ $doctor->doctor_id }}"
                                             @selected(old('doctor_id', $selectedAppointment?->doctor_id) == $doctor->doctor_id)>
@@ -173,7 +184,7 @@
             <div class="mt-modal">
                 <div class="mt-modal-header">
                     <h2>{{ $selectedViewAppointment->portal_code }}</h2>
-                    <a href="{{ route('patient.appointments', array_filter(['status' => $status !== 'all' ? $status : null, 'q' => $searchValue])) }}"
+                    <a href="{{ route('patient.appointments', array_filter(['status' => $status !== 'all' ? $status : null, 'q' => $searchValue, 'page' => $appointments->currentPage()])) }}"
                        class="mt-modal-close">×</a>
                 </div>
                 <div class="mt-modal-body">
@@ -187,7 +198,7 @@
                         <div class="full"><span>Reason / Notes</span><strong>{{ $selectedViewAppointment->reason ?: 'No additional notes provided.' }}</strong></div>
                     </div>
                     <div class="mt-modal-actions">
-                        <a href="{{ route('patient.appointments', array_filter(['status' => $status !== 'all' ? $status : null, 'q' => $searchValue])) }}"
+                        <a href="{{ route('patient.appointments', array_filter(['status' => $status !== 'all' ? $status : null, 'q' => $searchValue, 'page' => $appointments->currentPage()])) }}"
                            class="mt-btn-secondary">Close</a>
                     </div>
                 </div>

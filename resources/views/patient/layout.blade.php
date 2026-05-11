@@ -58,14 +58,19 @@
             }
 
             .mt-brand-icon {
-                width: 40px;
-                height: 40px;
-                background: rgba(255,255,255,0.2);
-                border-radius: 10px;
+                width: 48px;
+                height: 48px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 flex-shrink: 0;
+            }
+
+            .mt-brand-icon img {
+                width: 42px;
+                height: 42px;
+                object-fit: contain;
+                display: block;
             }
 
             .mt-brand strong {
@@ -160,34 +165,33 @@
                 padding: 12px 28px;
                 display: flex;
                 align-items: center;
-                justify-content: space-between;
+                justify-content: flex-end;
                 gap: 16px;
                 position: sticky;
                 top: 0;
                 z-index: 50;
             }
 
-            .mt-search-form { flex: 1; max-width: 400px; }
-
-            .mt-search-input {
-                width: 100%;
-                padding: 8px 16px 8px 40px;
-                border: 1.5px solid #BBDEFB;
-                border-radius: 24px;
-                font-size: 14px;
-                font-family: inherit;
-                background: #F8FBFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8' stroke='%231565C0' stroke-width='2'/%3E%3Cpath d='m21 21-4.35-4.35' stroke='%231565C0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 12px center;
-                color: #1A237E;
-                outline: none;
-                transition: border-color 0.15s;
+            .mt-menu-toggle {
+                display: none;
+                width: 40px;
+                height: 40px;
+                border-radius: 10px;
+                border: 1px solid #BBDEFB;
+                background: #F8FBFF;
+                color: #1565C0;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
             }
 
-            .mt-search-input:focus { border-color: var(--primary); }
+            .mt-menu-toggle svg {
+                width: 22px;
+                height: 22px;
+            }
 
-            .mt-topbar-user {
-                display: flex;
-                align-items: center;
-                gap: 10px;
+            .mt-sidebar-overlay {
+                display: none;
             }
 
             .mt-avatar,
@@ -225,6 +229,12 @@
                 display: block;
             }
 
+            .mt-topbar-user {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
             .mt-topbar-user strong {
                 font-size: 14px;
                 font-weight: 600;
@@ -242,6 +252,7 @@
                 flex: 1;
                 padding: 24px 28px;
                 background: var(--content-bg);
+                overflow-x: hidden;
             }
 
             /* ─── FLASH ─── */
@@ -272,7 +283,20 @@
             }
 
             /* ─── TABLES ─── */
-            .mt-table-wrap { overflow-x: auto; }
+            .mt-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+            .mt-table-wrap.is-scroll-5 {
+                max-height: calc(52px + (5 * 86px));
+                overflow-y: auto;
+                overscroll-behavior: contain;
+            }
+
+            .mt-table-wrap.is-scroll-5 .mt-table thead th {
+                position: sticky;
+                top: 0;
+                z-index: 2;
+                background: #fff;
+            }
 
             .mt-table {
                 width: 100%;
@@ -301,6 +325,44 @@
 
             .mt-table tbody tr:last-child td { border-bottom: none; }
             .mt-table tbody tr:hover td { background: #F8FBFF; }
+
+            .mt-pagination-wrap {
+                margin-top: 14px;
+                display: flex;
+                justify-content: flex-end;
+            }
+
+            .mt-pagination {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .mt-page-link {
+                min-width: 36px;
+                height: 36px;
+                padding: 0 12px;
+                border-radius: 10px;
+                border: 1px solid #BBDEFB;
+                background: #fff;
+                color: #1565C0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                text-decoration: none;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .mt-page-link:hover { background: #E3F2FD; }
+            .mt-page-link.is-active { background: #1565C0; color: #fff; border-color: #1565C0; }
+            .mt-page-link.is-disabled {
+                background: #F5F9FF;
+                color: #90A4AE;
+                border-color: #E3F2FD;
+                pointer-events: none;
+            }
 
             /* ─── STATUS BADGES ─── */
             .mt-badge {
@@ -398,9 +460,7 @@
                 margin-top: 18px;
             }
 
-            .mt-button-row > * {
-                margin-top: 0;
-            }
+            .mt-button-row > * { margin-top: 0; }
 
             .mt-btn-outline:hover { background: #BBDEFB; }
 
@@ -546,6 +606,16 @@
             .mt-form-field select:focus,
             .mt-form-field textarea:focus { border-color: var(--primary); background: #fff; }
 
+            .mt-select-no-arrow {
+                appearance: none;
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                background-image: none;
+                padding-right: 12px;
+            }
+
+            .mt-select-no-arrow::-ms-expand { display: none; }
+
             .mt-form-field textarea { resize: vertical; }
 
             .mt-modal-actions {
@@ -587,6 +657,229 @@
 
             /* ─── ACTION PILLS ─── */
             .mt-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+            .mt-main,
+            .mt-content,
+            .mt-card {
+                min-width: 0;
+            }
+
+            .mt-responsive-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                flex-wrap: wrap;
+            }
+
+            .mt-responsive-stack {
+                display: grid;
+                gap: 16px;
+                min-width: 0;
+            }
+
+            .mt-responsive-grid-main {
+                display: grid;
+                grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+                gap: 16px;
+                margin-bottom: 20px;
+                min-width: 0;
+            }
+
+            .mt-responsive-grid-main-compact {
+                display: grid;
+                grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+                gap: 16px;
+                margin-bottom: 20px;
+                min-width: 0;
+            }
+
+            .mt-responsive-grid-stats-3 {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+            .mt-responsive-grid-aside-320 {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 320px;
+                gap: 16px;
+                min-width: 0;
+            }
+
+            .mt-responsive-grid-aside-340 {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 340px;
+                gap: 16px;
+                min-width: 0;
+            }
+
+            .mt-responsive-grid-aside-420 {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+                gap: 16px;
+                min-width: 0;
+            }
+
+            @media (max-width: 1024px) {
+                .mt-sidebar {
+                    width: min(82vw, 320px);
+                    min-height: 100vh;
+                    z-index: 220;
+                    transform: translateX(-105%);
+                    transition: transform 0.25s ease;
+                }
+
+                .mt-sidebar.is-open {
+                    transform: translateX(0);
+                }
+
+                .mt-sidebar-overlay {
+                    display: block;
+                    position: fixed;
+                    inset: 0;
+                    z-index: 210;
+                    background: rgba(13, 71, 161, 0.36);
+                    border: none;
+                    opacity: 0;
+                    pointer-events: none;
+                    transition: opacity 0.2s ease;
+                }
+
+                .mt-sidebar-overlay.is-open {
+                    opacity: 1;
+                    pointer-events: auto;
+                }
+
+                .mt-menu-toggle {
+                    display: inline-flex;
+                }
+
+                body.mt-nav-open {
+                    overflow: hidden;
+                }
+
+                .mt-main {
+                    margin-left: 0;
+                    min-height: 0;
+                }
+
+                .mt-topbar {
+                    padding: 12px 16px;
+                    justify-content: space-between;
+                }
+
+                .mt-content {
+                    padding: 16px;
+                }
+
+                .mt-table {
+                    min-width: 720px;
+                }
+
+                .mt-responsive-grid-main,
+                .mt-responsive-grid-main-compact,
+                .mt-responsive-grid-aside-320,
+                .mt-responsive-grid-aside-340,
+                .mt-responsive-grid-aside-420 {
+                    grid-template-columns: 1fr;
+                }
+
+                .mt-responsive-grid-stats-3 {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                .mt-detail-grid,
+                .mt-form-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .mt-modal-backdrop {
+                    padding: 12px;
+                }
+
+                .mt-modal,
+                .mt-modal-wide {
+                    max-width: 100%;
+                }
+
+                .mt-modal-header {
+                    padding: 16px 16px 0;
+                }
+
+                .mt-modal-body,
+                .mt-modal-actions {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                }
+
+                [style*="grid-template-columns"] {
+                    grid-template-columns: 1fr !important;
+                }
+
+                [style*="display:flex"][style*="justify-content:space-between"] {
+                    flex-wrap: wrap;
+                }
+            }
+
+            @media (max-width: 640px) {
+                .mt-topbar-user strong,
+                .mt-topbar-user span {
+                    display: none;
+                }
+
+                .mt-content {
+                    padding: 12px;
+                }
+
+                .mt-responsive-grid-stats-3 {
+                    grid-template-columns: 1fr;
+                }
+
+                .mt-button-row,
+                .mt-actions {
+                    width: 100%;
+                }
+
+                .mt-button-row > *,
+                .mt-actions > * {
+                    width: 100%;
+                    justify-content: center;
+                }
+            }
+
+            @media (max-width: 768px) and (min-width: 641px) {
+                .mt-content {
+                    padding: 14px;
+                }
+
+                .mt-card {
+                    padding: 18px;
+                    border-radius: 16px;
+                }
+
+                .mt-table th,
+                .mt-table td {
+                    padding: 10px 10px;
+                }
+
+                .mt-badge {
+                    font-size: 11px;
+                    padding: 3px 8px;
+                }
+
+                .mt-btn-primary,
+                .mt-btn-secondary,
+                .mt-btn-outline,
+                .mt-btn-danger {
+                    padding: 10px 14px;
+                    font-size: 12px;
+                    gap: 8px;
+                }
+
+                .mt-modal-header h2 {
+                    font-size: 16px;
+                }
+            }
         </style>
     </head>
     <body class="meditrack-shell">
@@ -598,15 +891,13 @@
                 ->implode('');
         @endphp
 
+        <button type="button" class="mt-sidebar-overlay" data-sidebar-overlay aria-label="Close menu"></button>
+
         {{-- SIDEBAR --}}
-        <aside class="mt-sidebar">
+        <aside class="mt-sidebar" data-sidebar>
             <div class="mt-brand">
                 <div class="mt-brand-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 2C8.5 2 5.5 4.5 5.5 8c0 2 1 3.8 2.5 5L12 22l4-9c1.5-1.2 2.5-3 2.5-5 0-3.5-3-6-6.5-6z" fill="white" opacity=".9"/>
-                        <rect x="10" y="5" width="4" height="10" rx="1" fill="rgba(21,101,192,0.7)"/>
-                        <rect x="7" y="8" width="10" height="4" rx="1" fill="rgba(21,101,192,0.7)"/>
-                    </svg>
+                    <img src="{{ asset('images/logo(asset).png') }}" alt="MediTrack Logo">
                 </div>
                 <strong>MediTrack</strong>
             </div>
@@ -654,41 +945,29 @@
             </div>
         </aside>
 
-        {{-- MAIN --}}
         <div class="mt-main">
-            <header class="mt-topbar">
-                <form method="GET" action="{{ url()->current() }}" class="mt-search-form">
-                    <input
-                        type="search"
-                        name="q"
-                        value="{{ $searchValue ?? '' }}"
-                        placeholder="Search"
-                        class="mt-search-input"
-                    >
-                    @foreach (request()->except('q', 'page') as $key => $value)
-                        @if (is_array($value))
-                            @foreach ($value as $v)
-                                <input type="hidden" name="{{ $key }}[]" value="{{ $v }}">
-                            @endforeach
-                        @else
-                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-                        @endif
-                    @endforeach
-                </form>
 
+            <header class="mt-topbar">
+                <button type="button" class="mt-menu-toggle" data-sidebar-toggle aria-label="Open menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="4" y1="7" x2="20" y2="7"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="17" x2="20" y2="17"></line>
+                    </svg>
+                </button>
                 <div class="mt-topbar-user">
                     <div class="mt-avatar">
-                    @if (!empty($patient->user->profile_photo))
-                        <img src="{{ asset($patient->user->profile_photo) }}" alt="{{ $patient->user->name }}">
-                    @else
-                        {{ $initials }}
-                    @endif
+                        @if (!empty($patient->user->profile_photo))
+                            <img src="{{ asset($patient->user->profile_photo) }}" alt="{{ $patient->user->name }}">
+                        @else
+                            {{ $initials }}
+                        @endif
+                    </div>
+                    <div>
+                        <strong>{{ $patient->user->name }}</strong>
+                        <span>Patient</span>
+                    </div>
                 </div>
-                <div>
-                    <strong>{{ $patient->user->name }}</strong>
-                    <span>Patient</span>
-                </div>
-            </div>
             </header>
 
             <div class="mt-content">
@@ -701,5 +980,36 @@
         </div>
 
         @yield('modal')
+        <script>
+            (() => {
+                const sidebar = document.querySelector('[data-sidebar]');
+                const overlay = document.querySelector('[data-sidebar-overlay]');
+                const toggles = document.querySelectorAll('[data-sidebar-toggle]');
+                const mobileQuery = window.matchMedia('(max-width: 1024px)');
+
+                if (!sidebar || !overlay || toggles.length === 0) {
+                    return;
+                }
+
+                const setOpen = (isOpen) => {
+                    sidebar.classList.toggle('is-open', isOpen);
+                    overlay.classList.toggle('is-open', isOpen);
+                    document.body.classList.toggle('mt-nav-open', isOpen && mobileQuery.matches);
+                };
+
+                const toggleMenu = () => setOpen(!sidebar.classList.contains('is-open'));
+                const closeMenu = () => setOpen(false);
+
+                toggles.forEach((button) => button.addEventListener('click', toggleMenu));
+                overlay.addEventListener('click', closeMenu);
+                sidebar.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+
+                window.addEventListener('resize', () => {
+                    if (!mobileQuery.matches) {
+                        closeMenu();
+                    }
+                });
+            })();
+        </script>
     </body>
 </html>

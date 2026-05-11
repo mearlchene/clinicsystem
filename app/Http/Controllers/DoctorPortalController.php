@@ -197,7 +197,8 @@ class DoctorPortalController extends Controller
                 });
             })
             ->latest('prescription_date')
-            ->get();
+            ->paginate(4)
+            ->appends($request->except('page'));
 
         return view('doctor.prescriptions', [
             'doctor' => $doctor,
@@ -256,6 +257,7 @@ class DoctorPortalController extends Controller
             'details' => ['required', 'array', 'min:1'],
             'details.*.medicine_id' => ['required', 'integer', 'exists:medicines,medicine_id'],
             'details.*.quantity' => ['required', 'integer', 'min:1'],
+            'details.*.instructions' => ['nullable', 'string'],
         ]);
 
         DB::transaction(function () use ($validated) {
@@ -270,6 +272,7 @@ class DoctorPortalController extends Controller
             $prescription->details()->createMany(array_map(fn ($detail) => [
                 'medicine_id' => $detail['medicine_id'],
                 'quantity' => $detail['quantity'],
+                'instructions' => $detail['instructions'] ?? null,
             ], $validated['details']));
         });
 

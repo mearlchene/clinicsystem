@@ -25,7 +25,7 @@
 
             .auth-left {
                 flex: 1;
-                background: #0D47A1;
+                background: #1565C0;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -35,17 +35,26 @@
             .auth-left-inner {
                 color: rgba(255,255,255,0.7);
                 text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 16px;
             }
 
             .auth-logo-mark {
-                width: 80px;
-                height: 80px;
-                border-radius: 20px;
-                background: rgba(255,255,255,0.1);
+                width: 100px;
+                height: 100px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                margin: 0 auto 16px;
+                margin: 0 auto;
+            }
+
+            .auth-logo-mark img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
             }
 
             .auth-right {
@@ -76,13 +85,18 @@
             }
 
             .auth-brand-icon {
-                width: 60px;
-                height: 60px;
-                border-radius: 16px;
-                background: #1565C0;
+                width: 70px;
+                height: 70px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
+            }
+
+            .auth-brand-icon img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
             }
 
             .auth-brand strong {
@@ -157,26 +171,6 @@
 
             .auth-btn:hover { background: #0D47A1; }
 
-            .auth-or {
-                text-align: center;
-                font-size: 13px;
-                color: #90A4AE;
-                margin-bottom: 14px;
-                position: relative;
-            }
-
-            .auth-or::before, .auth-or::after {
-                content: '';
-                position: absolute;
-                top: 50%;
-                width: 42%;
-                height: 1px;
-                background: #BBDEFB;
-            }
-
-            .auth-or::before { left: 0; }
-            .auth-or::after { right: 0; }
-
             .auth-footer {
                 text-align: center;
                 font-size: 13px;
@@ -214,13 +208,11 @@
     </head>
     <body>
         <div class="auth-split">
+
             <div class="auth-left">
                 <div class="auth-left-inner">
-                    <div class="auth-logo-mark" style="margin:0 auto 20px;">
-                        <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
-                            <rect x="10" y="4" width="4" height="16" rx="2" fill="white"/>
-                            <rect x="4" y="10" width="16" height="4" rx="2" fill="white"/>
-                        </svg>
+                    <div class="auth-logo-mark">
+                        <img src="{{ asset('images/logo(asset).png') }}" alt="MediTrack Logo">
                     </div>
                     <p style="font-size:15px; line-height:1.6; max-width:280px;">
                         Your complete health management portal. Track appointments, prescriptions, and medical records all in one place.
@@ -232,10 +224,7 @@
                 <div class="auth-card">
                     <div class="auth-brand">
                         <div class="auth-brand-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-                                <rect x="10" y="4" width="4" height="16" rx="2" fill="white"/>
-                                <rect x="4" y="10" width="16" height="4" rx="2" fill="white"/>
-                            </svg>
+                            <img src="{{ asset('images/app_logo(asset).png') }}" alt="MediTrack Icon">
                         </div>
                         <strong>MediTrack</strong>
                         <p style="font-size: 16px; color: #546E7A; margin-top: 8px; line-height: 1.5; max-width: 280px;">
@@ -278,17 +267,12 @@
                         <button type="submit" class="auth-btn">Log in</button>
                     </form>
 
-                    @if (app()->environment('local'))
-                        <div class="auth-dev-note">
-                            Test account: <strong>test@example.com</strong> or <strong>mearlchene</strong> / <strong>password123</strong>
-                        </div>
-                    @endif
-
                     <div class="auth-footer">
                         Don't have an account? <a href="{{ route('register') }}" class="auth-link">Sign up</a>
                     </div>
                 </div>
             </div>
+
         </div>
     </body>
 </html>

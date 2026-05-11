@@ -86,7 +86,8 @@ class StaffPortalController extends Controller
                 });
             })
             ->latest('sale_date')
-            ->get();
+            ->paginate(4)
+            ->appends($request->except('page'));
 
         return view('staff.sales-record', [
             'staff' => $staff,
@@ -115,34 +116,40 @@ class StaffPortalController extends Controller
         $validated = $request->validate([
             'patient_id' => ['required', 'integer', 'exists:patients,patient_id'],
             'sale_date' => ['required', 'date'],
+            'payment_method' => ['required', 'string', 'in:Cash,Card,GCash'],
+            'amount_paid' => ['required', 'numeric', 'min:0'],
             'details' => ['required', 'array', 'min:1'],
             'details.*.medicine_id' => ['required', 'integer', 'exists:medicines,medicine_id'],
             'details.*.quantity' => ['required', 'integer', 'min:1'],
         ]);
 
-        $sale = DB::transaction(function () use ($validated) {
-            $detailRows = collect($validated['details'])->map(function ($detail) {
-                $medicine = Medicine::findOrFail($detail['medicine_id']);
-                $quantity = (int) $detail['quantity'];
+        $detailRows = collect($validated['details'])->map(function ($detail) {
+            $medicine = Medicine::findOrFail($detail['medicine_id']);
+            $quantity = (int) $detail['quantity'];
 
-                if ($medicine->stock_qty < $quantity) {
-                    abort(422, "Insufficient stock for {$medicine->medicine_name}.");
-                }
+            if ($medicine->stock_qty < $quantity) {
+                abort(422, "Insufficient stock for {$medicine->medicine_name}.");
+            }
 
-                $medicine->stock_qty -= $quantity;
-                $medicine->save();
+            $medicine->stock_qty -= $quantity;
+            $medicine->save();
 
-                $price = round((float) $medicine->price, 2);
-                $subtotal = round($price * $quantity, 2);
+            $price = round((float) $medicine->price, 2);
+            $subtotal = round($price * $quantity, 2);
 
-                return [
-                    'medicine_id' => $medicine->medicine_id,
-                    'quantity' => $quantity,
-                    'price' => $price,
-                    'subtotal' => $subtotal,
-                ];
-            });
+            return [
+                'medicine_id' => $medicine->medicine_id,
+                'quantity' => $quantity,
+                'price' => $price,
+                'subtotal' => $subtotal,
+            ];
+        });
 
+        if ((float) $validated['amount_paid'] < $detailRows->sum('subtotal')) {
+            return redirect()->back()->withErrors(['amount_paid' => 'Amount paid must be at least the total sale amount.'])->withInput();
+        }
+
+        $sale = DB::transaction(function () use ($validated, $detailRows) {
             $sale = Sale::create([
                 'patient_id' => $validated['patient_id'],
                 'staff_id' => $this->staff()->staff_id,
@@ -179,6 +186,51 @@ class StaffPortalController extends Controller
         ]);
     }
 
+    public function storeMedicine(Request $request)
+    {
+        $this->staff();
+
+        $validated = $request->validate([
+            '_form' => ['nullable', 'string'],
+            'medicine_name' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'string', 'max:255'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'stock_qty' => ['required', 'integer', 'min:0'],
+            'expiry_date' => ['required', 'date'],
+        ]);
+
+        Medicine::create([
+            'medicine_name' => $validated['medicine_name'],
+            'category' => $validated['category'],
+            'price' => $validated['price'],
+            'stock_qty' => $validated['stock_qty'],
+            'expiry_date' => $validated['expiry_date'],
+        ]);
+
+        return redirect()
+            ->route('staff.medicine-inventory')
+            ->with('success', 'Medicine added successfully.');
+    }
+
+    public function updateMedicineStock(Request $request, Medicine $medicine)
+    {
+        $this->staff();
+
+        $validated = $request->validate([
+            '_form' => ['nullable', 'string'],
+            'medicine_id' => ['nullable', 'integer'],
+            'stock_qty' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $medicine->update([
+            'stock_qty' => $validated['stock_qty'],
+        ]);
+
+        return redirect()
+            ->route('staff.medicine-inventory')
+            ->with('success', 'Medicine quantity updated successfully.');
+    }
+
     public function prescriptions(Request $request): View
     {
         $staff = $this->staff();
@@ -194,7 +246,8 @@ class StaffPortalController extends Controller
                 });
             })
             ->latest('prescription_date')
-            ->get();
+            ->paginate(4)
+            ->appends($request->except('page'));
 
         return view('staff.prescriptions', [
             'staff' => $staff,
@@ -218,6 +271,38 @@ class StaffPortalController extends Controller
         ]);
     }
 
+    public function updatePrescription(Request $request, Prescription $prescription)
+    {
+        $staff = $this->staff();
+
+        if ($prescription->status === 'processed') {
+            return redirect()->route('staff.prescription.view', ['prescription' => $prescription->prescription_id])
+                ->with('info', 'Completed prescriptions cannot be edited.');
+        }
+
+        $validated = $request->validate([
+            'details' => ['required', 'array'],
+            'details.*.quantity' => ['required', 'integer', 'min:1'],
+        ]);
+
+        DB::transaction(function () use ($prescription, $validated) {
+            foreach ($validated['details'] as $detailId => $detailData) {
+                $detail = $prescription->details()->where('presc_detail_id', $detailId)->first();
+
+                if (! $detail) {
+                    abort(404);
+                }
+
+                $detail->update([
+                    'quantity' => $detailData['quantity'],
+                ]);
+            }
+        });
+
+        return redirect()->route('staff.prescription.view', ['prescription' => $prescription->prescription_id])
+            ->with('success', 'Prescription quantities updated.');
+    }
+
     public function processPrescription(Request $request, Prescription $prescription)
     {
         $staff = $this->staff();
@@ -225,6 +310,18 @@ class StaffPortalController extends Controller
         if ($prescription->status === 'processed') {
             return redirect()->route('staff.prescription.view', ['prescription' => $prescription->prescription_id])
                 ->with('info', 'This prescription has already been completed.');
+        }
+
+        $validated = $request->validate([
+            'payment_method' => ['required', 'string', 'in:Cash,Card,GCash'],
+            'amount_paid' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $prescription->load('details.medicine');
+        $totalAmount = $prescription->details->sum(fn ($detail) => $detail->quantity * (float) $detail->medicine->price);
+
+        if ((float) $validated['amount_paid'] < $totalAmount) {
+            return redirect()->back()->withErrors(['amount_paid' => 'Amount paid must be at least the total prescription amount.'])->withInput();
         }
 
         $sale = DB::transaction(function () use ($prescription, $staff) {

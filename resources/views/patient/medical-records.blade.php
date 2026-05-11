@@ -2,7 +2,7 @@
 
 @section('content')
     {{-- Metric cards --}}
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px;">
+    <div class="mt-responsive-grid-stats-3" style="margin-bottom:20px;">
         @foreach ([
             ['label' => 'Purchase Records', 'value' => $purchaseCount, 'sub' => '₱'.number_format($totalSpent, 2).' total', 'icon' => 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9l2 2 4-4'],
             ['label' => 'Prescriptions', 'value' => $prescriptionCount, 'sub' => 'Total prescriptions', 'icon' => 'M18.5 2h-13A2.5 2.5 0 0 0 3 4.5v15A2.5 2.5 0 0 0 5.5 22h13a2.5 2.5 0 0 0 2.5-2.5v-15A2.5 2.5 0 0 0 18.5 2zM7 7h10v2H7V7zm0 4h10v2H7v-2zm0 4h7v2H7v-2z'],
@@ -12,9 +12,9 @@
             <div style="width:48px;height:48px;border-radius:12px;background:#E3F2FD;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                 <svg width="24" height="24" fill="#1565C0" viewBox="0 0 24 24"><path d="{{ $m['icon'] }}"/></svg>
             </div>
-            <div>
-                <div style="font-size:28px; font-weight:700; color:#1A237E; line-height:1;">{{ $m['value'] }}</div>
+            <div style="flex:1; min-width:0; display:grid; grid-template-columns:1fr auto; column-gap:12px; row-gap:4px; align-items:center;">
                 <div style="font-size:13px; font-weight:600; color:#546E7A;">{{ $m['label'] }}</div>
+                <div style="font-size:28px; font-weight:700; color:#1A237E; line-height:1; text-align:right; grid-row:1 / span 2; grid-column:2;">{{ $m['value'] }}</div>
                 <div style="font-size:12px; color:#90A4AE;">{{ $m['sub'] }}</div>
             </div>
         </div>
@@ -47,7 +47,7 @@
                             <td>{{ $sale->sale_date->format('M d, Y') }}</td>
                             <td style="font-weight:600; color:#1A237E;">₱{{ number_format((float) $sale->total_amount, 2) }}</td>
                             <td>
-                                <a href="{{ route('patient.medical-records', array_filter(['q' => $searchValue, 'sale' => $sale->sale_id])) }}"
+                                <a href="{{ route('patient.medical-records', array_filter(['q' => $searchValue, 'page' => $sales->currentPage(), 'sale' => $sale->sale_id])) }}"
                                    class="mt-btn-outline">Details</a>
                             </td>
                         </tr>
@@ -60,6 +60,8 @@
             </table>
         </div>
     </div>
+
+    @include('partials.portal-pagination', ['paginator' => $sales])
 @endsection
 
 @section('modal')
@@ -68,7 +70,7 @@
             <div class="mt-modal mt-modal-wide">
                 <div class="mt-modal-header">
                     <h2>{{ $selectedSale->portal_code }}</h2>
-                    <a href="{{ route('patient.medical-records', array_filter(['q' => $searchValue])) }}"
+                    <a href="{{ route('patient.medical-records', array_filter(['q' => $searchValue, 'page' => $sales->currentPage()])) }}"
                        class="mt-modal-close">×</a>
                 </div>
                 <div class="mt-modal-body">
@@ -111,7 +113,7 @@
                     </div>
 
                     <div class="mt-modal-actions">
-                        <a href="{{ route('patient.medical-records', array_filter(['q' => $searchValue])) }}"
+                        <a href="{{ route('patient.medical-records', array_filter(['q' => $searchValue, 'page' => $sales->currentPage()])) }}"
                            class="mt-btn-secondary">Close</a>
                         <button type="button" onclick="window.print()" class="mt-btn-primary">Print Receipt</button>
                     </div>

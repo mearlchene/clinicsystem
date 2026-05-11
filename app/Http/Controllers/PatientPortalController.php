@@ -100,7 +100,9 @@ class PatientPortalController extends Controller
             'patient' => $patient,
             'pageTitle' => 'Patient Appointments',
             'searchValue' => $search,
-            'appointments' => $appointmentsQuery->get(),
+            'appointments' => $appointmentsQuery
+                ->paginate(5)
+                ->appends($request->except(['page', 'reschedule', 'view', 'book'])),
             'status' => $status,
             'doctors' => $doctors,
             'selectedAppointment' => $selectedAppointment,
@@ -180,7 +182,8 @@ class PatientPortalController extends Controller
                 });
             })
             ->latest('prescription_date')
-            ->get();
+            ->paginate(3)
+            ->appends($request->except(['page', 'view']));
 
         $selectedPrescription = null;
 
@@ -212,7 +215,8 @@ class PatientPortalController extends Controller
                 });
             })
             ->latest('sale_date')
-            ->get();
+            ->paginate(4)
+            ->appends($request->except(['page', 'sale']));
 
         $selectedSale = null;
 

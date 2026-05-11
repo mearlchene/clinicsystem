@@ -1,10 +1,80 @@
-﻿@extends('patient.layout')
+@extends('patient.layout')
 
 @section('content')
-    <div style="display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:20px;">
-        <div class="mt-card" style="background: linear-gradient(135deg, #E3F2FD 0%, #FFFFFF 100%); padding:28px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
-                <div>
+    <style>
+        .pt-hero-card {
+            background: linear-gradient(135deg, #E3F2FD 0%, #FFFFFF 100%);
+            padding: 28px;
+        }
+
+        .pt-hero-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .pt-hero-copy {
+            min-width: 0;
+            flex: 1 1 280px;
+        }
+
+        .pt-hero-copy p {
+            overflow-wrap: anywhere;
+        }
+
+        .pt-appointment-row,
+        .pt-prescription-head,
+        .pt-prescription-meta,
+        .pt-recent-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 1024px) {
+            .pt-hero-card {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .pt-hero-copy h1 {
+                font-size: 30px !important;
+            }
+
+            .pt-hero-copy p {
+                font-size: 13px !important;
+            }
+
+            .pt-hero-head .mt-avatar-lg {
+                width: 68px;
+                height: 68px;
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .pt-hero-copy h1 {
+                font-size: 28px !important;
+            }
+
+            .pt-dashboard-grid .mt-btn-primary,
+            .pt-dashboard-grid .mt-btn-secondary,
+            .pt-dashboard-grid .mt-btn-outline {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+
+    <div class="mt-responsive-grid-main pt-dashboard-grid">
+        <div class="mt-card pt-hero-card">
+            <div class="pt-hero-head">
+                <div class="pt-hero-copy">
                     <p style="font-size:14px; color:#546E7A; margin-bottom:8px;">Good day, {{ $patient->user->name }}</p>
                     <h1 style="font-size:32px; font-weight:700; color:#1A237E; margin-bottom:10px;">Welcome back</h1>
                     <p style="font-size:14px; color:#546E7A; max-width:560px; line-height:1.6;">Review your upcoming care, recent prescriptions, and medical records from your patient portal.</p>
@@ -18,28 +88,28 @@
                 </div>
             </div>
 
-            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px;">
+            <div class="mt-responsive-grid-stats-3 pt-metrics-grid" style="margin-top:28px;">
                 <div class="mt-card" style="padding:18px; border-radius:16px; background:#fff; border:1px solid #E3F2FD;">
                     <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Purchase Records</div>
-                    <div style="font-size:28px; font-weight:700; color:#1A237E;">{{ $purchaseCount }}</div>
-                    <div style="font-size:12px; color:#90A4AE; margin-top:8px;">₱{{ number_format($totalSpent, 2) }} total spent</div>
+                    <div style="font-size:28px; font-weight:700; color:#1A237E; text-align:right;">{{ $purchaseCount }}</div>
+                    <div style="font-size:12px; color:#90A4AE; margin-top:8px;">&#8369;{{ number_format($totalSpent, 2) }} total spent</div>
                 </div>
                 <div class="mt-card" style="padding:18px; border-radius:16px; background:#fff; border:1px solid #E3F2FD;">
                     <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Prescriptions</div>
-                    <div style="font-size:28px; font-weight:700; color:#1A237E;">{{ $prescriptionCount }}</div>
+                    <div style="font-size:28px; font-weight:700; color:#1A237E; text-align:right;">{{ $prescriptionCount }}</div>
                     <div style="font-size:12px; color:#90A4AE; margin-top:8px;">Active and past prescriptions</div>
                 </div>
                 <div class="mt-card" style="padding:18px; border-radius:16px; background:#fff; border:1px solid #E3F2FD;">
                     <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Medical Record Items</div>
-                    <div style="font-size:28px; font-weight:700; color:#1A237E;">{{ $medicalRecordCount }}</div>
+                    <div style="font-size:28px; font-weight:700; color:#1A237E; text-align:right;">{{ $medicalRecordCount }}</div>
                     <div style="font-size:12px; color:#90A4AE; margin-top:8px;">Prescriptions + purchases</div>
                 </div>
             </div>
         </div>
 
-        <div style="display:grid; gap:16px;">
-            <div class="mt-card" style="padding:24px;">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;">
+        <div class="mt-responsive-stack">
+            <div class="mt-card" style="padding:24px; min-width:0;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; flex-wrap:wrap;">
                     <div>
                         <h2 style="font-size:18px; font-weight:700; color:#1A237E; margin-bottom:4px;">Upcoming Appointment</h2>
                         <p style="font-size:13px; color:#546E7A; margin:0;">Your next scheduled visit</p>
@@ -48,8 +118,8 @@
                 </div>
 
                 @if ($upcomingAppointment)
-                    <div style="display:grid; gap:12px;">
-                        <div style="display:flex; justify-content:space-between; gap:14px; align-items:center; padding:16px; border:1px solid #BBDEFB; border-radius:16px; background:#F8FBFF;">
+                    <div style="display:grid; gap:12px; min-width:0;">
+                        <div class="pt-appointment-row" style="padding:16px; border:1px solid #BBDEFB; border-radius:16px; background:#F8FBFF;">
                             <div>
                                 <span style="font-size:12px; color:#546E7A;">Date</span>
                                 <div style="font-size:16px; font-weight:700; color:#1A237E;">{{ $upcomingAppointment->appointment_date->format('F d, Y') }}</div>
@@ -77,7 +147,7 @@
                     </div>
                 @else
                     <div style="padding:20px; border:1px solid #BBDEFB; border-radius:16px; background:#F8FBFF; color:#546E7A;">
-                        You don’t have any upcoming appointments. Book one now to stay on top of your care.
+                        You don't have any upcoming appointments. Book one now to stay on top of your care.
                     </div>
                     <div class="mt-button-row">
                         <a href="{{ route('patient.appointments', ['book' => 1]) }}" class="mt-btn-primary">
@@ -88,18 +158,18 @@
                 @endif
             </div>
 
-            <div class="mt-card" style="padding:24px;">
+            <div class="mt-card" style="padding:24px; min-width:0;">
                 <h2 style="font-size:18px; font-weight:700; color:#1A237E; margin-bottom:16px;">Latest Prescription</h2>
                 @if ($latestPrescription)
-                    <div style="display:grid; gap:10px;">
-                        <div style="display:flex; justify-content:space-between; gap:10px; align-items:center;">
+                    <div style="display:grid; gap:10px; min-width:0;">
+                        <div class="pt-prescription-head">
                             <div>
                                 <span style="font-size:12px; color:#546E7A;">Prescription ID</span>
                                 <div style="font-size:15px; font-weight:700; color:#1A237E;">{{ $latestPrescription->portal_code }}</div>
                             </div>
                             <span class="mt-badge is-active">{{ ucfirst($latestPrescription->status) }}</span>
                         </div>
-                        <div style="display:flex; justify-content:space-between; gap:10px;">
+                        <div class="pt-prescription-meta">
                             <div>
                                 <span style="font-size:12px; color:#546E7A;">Doctor</span>
                                 <div style="font-size:14px; font-weight:700; color:#1A237E;">{{ $latestPrescription->doctor->user->name }}</div>
@@ -113,7 +183,7 @@
                             <div style="font-size:13px; color:#546E7A; margin-bottom:8px;">Medicines</div>
                             <ul style="list-style:none; padding-left:0; margin:0; display:grid; gap:8px;">
                                 @foreach ($latestPrescription->details->take(3) as $detail)
-                                    <li style="font-size:14px; color:#1A237E;">{{ $detail->medicine->medicine_name }} — {{ $detail->quantity }} pcs</li>
+                                    <li style="font-size:14px; color:#1A237E;">{{ $detail->medicine->medicine_name }} - {{ $detail->quantity }} pcs</li>
                                 @endforeach
                             </ul>
                         </div>
@@ -138,7 +208,7 @@
     </div>
 
     <div class="mt-card" style="padding:0; overflow:hidden;">
-        <div style="padding:16px 20px; border-bottom:1px solid #E3F2FD; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+        <div class="pt-recent-head" style="padding:16px 20px; border-bottom:1px solid #E3F2FD; gap:16px;">
             <div>
                 <h2 style="font-size:16px; font-weight:700; color:#1A237E; margin-bottom:4px;">Recent Purchases</h2>
                 <p style="font-size:13px; color:#546E7A; margin:0;">Quick access to your most recent pharmacy transactions.</p>
@@ -148,7 +218,7 @@
                 View all records
             </a>
         </div>
-        <div class="mt-table-wrap">
+        <div class="mt-table-wrap is-scroll-5">
             <table class="mt-table">
                 <thead>
                     <tr>
@@ -167,7 +237,7 @@
                             <td>{{ $sale->staff->portal_code }}</td>
                             <td>{{ $sale->staff->user->name }}</td>
                             <td>{{ $sale->sale_date->format('M d, Y') }}</td>
-                            <td style="font-weight:600; color:#1A237E;">₱{{ number_format((float) $sale->total_amount, 2) }}</td>
+                            <td style="font-weight:600; color:#1A237E;">&#8369;{{ number_format((float) $sale->total_amount, 2) }}</td>
                             <td>
                                 <a href="{{ route('patient.medical-records', ['sale' => $sale->sale_id]) }}" class="mt-btn-outline">Details</a>
                             </td>
@@ -182,3 +252,4 @@
         </div>
     </div>
 @endsection
+

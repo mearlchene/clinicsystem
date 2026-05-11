@@ -46,8 +46,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/staff/sales-record', [StaffPortalController::class, 'salesRecord'])->name('staff.sales-record');
     Route::get('/staff/sales/{sale}', [StaffPortalController::class, 'saleView'])->name('staff.sale.view');
     Route::get('/staff/medicine-inventory', [StaffPortalController::class, 'medicineInventory'])->name('staff.medicine-inventory');
+    Route::post('/staff/medicine-inventory', [StaffPortalController::class, 'storeMedicine'])->name('staff.medicine.store');
+    Route::patch('/staff/medicine-inventory/{medicine}', [StaffPortalController::class, 'updateMedicineStock'])->name('staff.medicine.update-stock');
     Route::get('/staff/prescriptions', [StaffPortalController::class, 'prescriptions'])->name('staff.prescriptions');
     Route::get('/staff/prescriptions/{prescription}', [StaffPortalController::class, 'prescriptionView'])->name('staff.prescription.view');
+    Route::patch('/staff/prescriptions/{prescription}', [StaffPortalController::class, 'updatePrescription'])->name('staff.prescription.update');
     Route::post('/staff/prescriptions/{prescription}/process', [StaffPortalController::class, 'processPrescription'])->name('staff.prescription.process');
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');

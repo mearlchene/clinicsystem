@@ -1,17 +1,16 @@
 @extends('staff.layout')
 
 @section('content')
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px;">
+    <div class="mt-responsive-row" style="margin-bottom:20px;">
         <div>
             <p style="font-size:14px; color:#546E7A; margin-bottom:8px;">Prescription</p>
             <h1 style="font-size:28px; font-weight:700; color:#1A237E; margin-bottom:6px;">Prescription records</h1>
             <p style="font-size:13px; color:#546E7A; line-height:1.6; max-width:680px;">Browse approved prescription orders and review doctor instructions from the staff portal.</p>
         </div>
-        <button type="button" class="mt-btn-primary">New prescription</button>
     </div>
 
     <div class="mt-card">
-        <div class="mt-table-wrap">
+        <div class="mt-table-wrap is-scroll-5">
             <table class="mt-table">
                 <thead>
                     <tr>
@@ -50,4 +49,6 @@
             </table>
         </div>
     </div>
+
+    @include('partials.portal-pagination', ['paginator' => $prescriptions])
 @endsection

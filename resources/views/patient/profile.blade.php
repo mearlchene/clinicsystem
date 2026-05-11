@@ -22,7 +22,7 @@
         </a>
     </div>
 
-    <div style="display:grid; grid-template-columns:1fr 340px; gap:16px;">
+    <div class="mt-responsive-grid-aside-340">
 
         {{-- Personal Details --}}
         <div class="mt-card">
@@ -55,7 +55,7 @@
             @endforeach
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="mt-responsive-stack">
             {{-- Medical Info --}}
             <div class="mt-card">
                 <h2 style="font-size:16px; font-weight:700; color:#1A237E; margin-bottom:16px; padding-bottom:10px; border-bottom:2px solid #E3F2FD;">Medical Information</h2>

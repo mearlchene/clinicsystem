@@ -1,9 +1,9 @@
 @extends('doctor.layout')
 
 @section('content')
-    <div style="display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:20px;">
-        @foreach ($prescriptions as $prescription)
-            <div class="mt-card" style="display:flex; justify-content:space-between; gap:18px; align-items:start; padding:20px;">
+    <div class="mt-responsive-stack" style="margin-bottom:20px;">
+        @forelse ($prescriptions as $prescription)
+            <div class="mt-card mt-responsive-row" style="gap:18px; align-items:start; padding:20px;">
                 <div style="flex:1;">
                     <div style="display:flex; gap:12px; align-items:center; margin-bottom:8px;">
                         <div style="font-size:12px; font-weight:700; color:#546E7A; letter-spacing:0.08em; text-transform:uppercase;">{{ $prescription->portal_code }}</div>
@@ -16,10 +16,10 @@
                     <a href="{{ route('doctor.prescription.view', ['prescription' => $prescription->prescription_id]) }}" class="mt-btn-outline">View</a>
                 </div>
             </div>
-        @endforeach
-
-        @if ($prescriptions->isEmpty())
+        @empty
             <div class="mt-card" style="text-align:center; padding:40px; color:#90A4AE;">No prescriptions found yet.</div>
-        @endif
+        @endforelse
     </div>
+
+    @include('partials.portal-pagination', ['paginator' => $prescriptions])
 @endsection

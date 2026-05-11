@@ -1,7 +1,7 @@
 @extends('staff.layout')
 
 @section('content')
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px;">
+    <div class="mt-responsive-row" style="margin-bottom:20px;">
         <div>
             <p style="font-size:14px; color:#546E7A; margin-bottom:8px;">Sale Detail</p>
             <h1 style="font-size:28px; font-weight:700; color:#1A237E; margin-bottom:6px;">{{ $sale->portal_code }}</h1>
@@ -32,14 +32,14 @@
     </div>
 
     <div class="mt-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px;">
+        <div class="mt-responsive-row" style="margin-bottom:18px;">
             <div>
                 <h2 style="font-size:18px; font-weight:700; color:#1A237E; margin:0;">Sale items</h2>
                 <p style="font-size:13px; color:#546E7A; margin:6px 0 0;">Medicines included in this sale and their totals.</p>
             </div>
         </div>
 
-        <div class="mt-table-wrap">
+        <div class="mt-table-wrap is-scroll-5">
             <table class="mt-table">
                 <thead>
                     <tr>
