@@ -15,6 +15,8 @@
             <form id="process-sale-form" action="{{ route('staff.process-sales.store') }}" method="POST">
                 @csrf
                 <div id="cart-hidden-fields"></div>
+                <input type="hidden" name="payment_method" id="payment-method-hidden" value="Cash">
+                <input type="hidden" name="amount_paid" id="amount-paid-hidden" value="0.00">
                 @if ($errors->any())
                     <div class="mt-flash" style="background:#FFEBEE; color:#C62828; border:1px solid #EF9A9A; margin-bottom:16px;">
                         {{ $errors->first() }}
@@ -170,6 +172,8 @@
             const paymentModalBackdrop = document.getElementById('payment-modal-backdrop');
             const paymentMethod = document.getElementById('payment-method');
             const amountPaidInput = document.getElementById('amount-paid');
+            const paymentMethodHidden = document.getElementById('payment-method-hidden');
+            const amountPaidHidden = document.getElementById('amount-paid-hidden');
             const modalTotal = document.getElementById('modal-total');
             const modalChange = document.getElementById('modal-change');
             const modalPatient = document.getElementById('modal-patient');
@@ -366,6 +370,8 @@
                     return;
                 }
 
+                paymentMethodHidden.value = paymentMethod.value;
+                amountPaidHidden.value = paid.toFixed(2);
                 form.submit();
             });
 
